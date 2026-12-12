@@ -12,7 +12,7 @@ internal static class WorkspacePreparation
             words[1] != "for" || !Guid.TryParseExact(words[2], "N", out var id) || id == Guid.Empty) return false;
         var current = book.Cases.SingleOrDefault(x => x.WorkspaceId == id);
         if (current == null && book.Cases.Count >= 50 ||
-            current != null && (current.Topic != words[0] || current.Outcome != null)) return false;
+            current != null && current.Topic != words[0]) return false;
         var seed = new CaseFile { Number = current?.Number ?? book.Next, Topic = words[0], WorkspaceId = id };
         HashSet<string> keys = [];
         for (int i = 3; i < words.Length; i += 2)
@@ -27,6 +27,8 @@ internal static class WorkspacePreparation
         {
             if (current != null)
             {
+                // A reported checklist can be reopened, but never replaced with new facts.
+                if (current.Outcome != null) return false;
                 book.Cases.Remove(current);
                 seed.Revision = current.Revision + 1;
             }

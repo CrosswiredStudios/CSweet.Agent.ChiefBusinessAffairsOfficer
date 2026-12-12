@@ -6,7 +6,7 @@ namespace CSweet.Agent.ChiefBusinessAffairsOfficer;
 public sealed class BusinessAffairsOfficer : CSweetManagerAgentBase
 {
     public override string AgentId => "com.csweet.chief-business-affairs-officer";
-    public override string Version => "0.3.1";
+    public override string Version => "0.3.2";
     protected override string ManagementResponsibility => "Organize business and IP records for owner review.";
     private const string PrivateOnly = "Use a private direct chat with the current human CEO for Business Affairs.";
     private sealed record Contacts(Guid[] ExecutiveIds);

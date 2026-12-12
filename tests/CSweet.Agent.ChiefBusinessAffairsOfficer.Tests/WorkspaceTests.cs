@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace CSweet.Agent.ChiefBusinessAffairsOfficer.Tests;
 
 public sealed partial class OwnerTests
@@ -21,6 +23,38 @@ public sealed partial class OwnerTests
         var current = await Code();
         await Say($"Prepare patent for {reference:N} applicant company");
         Assert.Equal(current, await Code());
+    }
+
+    [Fact]
+    public async Task ReopenReportedWorkspaceAfterSwitchAndReplayPreservesOneReview()
+    {
+        platform.RegisterCapability<JsonElement, object>("business-affairs.formation-checklist.v1", (_, _) =>
+            Task.FromResult<object>(new { checks = new[] { "agent" } }));
+        platform.RegisterCapability<JsonElement, object>("business-affairs.official-source.v1", (_, _) =>
+            Task.FromResult<object>(new { source = "ca", heading = "Business Entities", match = "Name Reservations",
+                sha256 = new string('c', 64), checkedAt = DateTimeOffset.UtcNow }));
+        platform.RegisterCapability<JsonElement, object>("business-affairs.filing-guide.v1", (request, _) =>
+            Task.FromResult<object>(new { packetHash = request.GetProperty("packetHash").GetString(),
+                sourceHash = request.GetProperty("sourceHash").GetString(), steps = new[] { "registry", "verify", "receipt" } }));
+        var request = $"Prepare formation for {Guid.NewGuid():N} state CA structure llc";
+        await Say(request);
+        foreach (var step in new[] { "share", "research", "guide", "sent" }) await Say(step + " " + await Code());
+        var receipt = await Code();
+        await Say("start permit");
+        var turn = Guid.NewGuid();
+        var resumed = await Say(request, turn);
+        Assert.Contains("Owner-reported progress · sent", resumed);
+        Assert.Contains("accepted " + receipt, resumed);
+        var writes = Writes;
+        Assert.Contains("Already recorded", await Say(request, turn));
+        Assert.Contains("No changes were saved", await Say(request.Replace("CA", "DE")));
+        Assert.Contains("No changes were saved", await Say(request.Replace("llc", "corporation")));
+        Assert.Equal(writes, Writes);
+        Assert.Equal(receipt, await Code());
+        await Say("accepted " + receipt);
+        Assert.Contains("Owner-reported progress · accepted", await Say(request));
+        Assert.Equal(3, platform.Calls.Count(c => c.Capability.StartsWith("business-affairs.")));
+        Assert.DoesNotContain("Case 3", await Say("cases"));
     }
 
     [Fact]
