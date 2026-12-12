@@ -17,7 +17,7 @@
   },
   "id": "com.csweet.chief-business-affairs-officer",
   "name": "Business Affairs",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": {
     "id": "com.csweet",
     "name": "C-Sweet"
@@ -213,6 +213,7 @@
   },
   "ui": [],
   "catalog": {
+    "license": { "spdxId": "LicenseRef-Unspecified" },
     "summary": "Organizes US business setup, intellectual property records and renewal checklists for owner review.",
     "longDescription": "Prepare US business and IP checklists, check selected agency pages, coordinate owner-led filing steps and schedule calendar reminders. Self-help only. Cannot advise, sign, file, pay or represent anyone.",
     "accentColor": "#266461",
